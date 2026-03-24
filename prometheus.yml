@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 5s # Scrape frequently so you can see live data instantly during the review
+  evaluation_interval: 5s
+
+scrape_configs:
+  # The job name is added as a label `job="xtreamstream"` to any timeseries scraped from this config.
+  - job_name: 'xtreamstream'
+
+    metrics_path: '/metrics'
+
+    static_configs:
+      - targets: ['xtreamserver:8080']
