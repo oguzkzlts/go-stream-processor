@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package stream;
+
+option go_package = "github.com/oguzkzlts/go-stream-processor/api/proto;proto";
+
+// The bidirectional gRPC service
+service EventStream {
+  // Client streams subscription commands, Server streams batches of events back
+  rpc StreamEvents(stream SubscribeRequest) returns (stream EventBatch);
+}
+
+// Client -> Server: Dynamic subscription control
+message SubscribeRequest {
+  enum Action {
+    SUBSCRIBE = 0;
+    UNSUBSCRIBE = 1;
+  }
+  Action action = 1;
+  string match_id = 2;
+}
+
+// The core enriched event, converted to a compact binary representation
+message Event {
+  string match_id = 1;
+  int64 game_timestamp = 2;       // The original ordering 'timestamp' from the game
+  int64 server_arrival_time = 3;  // Added at the /ingest HTTP boundary (Unix nanoseconds)
+  bytes payload = 4;              // The original arbitrary JSON, compacted into bytes
+}
+
+// Server -> Client: Sending small, ordered arrays of events, reducing HTTP/2 framing overhead
+message EventBatch {
+  string match_id = 1;
+  repeated bytes events = 2; //sending Pre-marshaled pb.Event binary data instead of Events
+}
